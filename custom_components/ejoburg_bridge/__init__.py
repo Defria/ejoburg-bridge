@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
@@ -10,6 +11,7 @@ import voluptuous as vol
 
 from homeassistant.helpers import config_validation as cv
 
+from .cache import remove_legacy_public_cache
 from .const import DOMAIN, PLATFORMS
 from .coordinator import EJoburgCoordinator
 from .http import EJoburgDocumentView
@@ -17,12 +19,27 @@ from .http import EJoburgDocumentView
 SERVICE_REFRESH = "refresh"
 SERVICE_REFRESH_TARIFFS = "refresh_tariffs"
 
+_LOGGER = logging.getLogger(__name__)
+
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     hass.data.setdefault(DOMAIN, {})
     if not hass.data[DOMAIN].get("http_view_registered"):
         hass.http.register_view(EJoburgDocumentView(hass))
         hass.data[DOMAIN]["http_view_registered"] = True
+    if not hass.data[DOMAIN].get("legacy_cache_cleaned"):
+        hass.data[DOMAIN]["legacy_cache_cleaned"] = True
+        legacy_root = hass.config.path("www", DOMAIN)
+        removed = await hass.async_add_executor_job(
+            remove_legacy_public_cache, legacy_root
+        )
+        if removed:
+            _LOGGER.warning(
+                "Removed %s publicly accessible file(s) left by an older version "
+                "in %s; statements are now served via an authenticated endpoint",
+                removed,
+                legacy_root,
+            )
     entry.async_on_unload(entry.add_update_listener(async_update_options))
 
     merged_data = dict(entry.data)

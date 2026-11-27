@@ -121,9 +121,10 @@ The dashboard receives an authenticated Home Assistant API URL:
 Unlike `/local`, this route requires Home Assistant authentication and works
 when a fresh installation did not have a `www` directory at startup.
 
-After upgrading, old integration-generated files under
-`www/ejoburg_bridge/` are no longer used. They may be removed manually after
-confirming the new statement links work.
+Older releases (before 0.3) cached statements under `www/ejoburg_bridge/`,
+which Home Assistant serves without authentication at `/local/`. On startup the
+integration now deletes the PDF/CSV/JSON files it left there and removes the
+folder if it is empty, so tools such as Spook stop flagging them.
 
 ## Date format
 
