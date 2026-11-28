@@ -378,7 +378,8 @@ class EJoburgCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         latest = data.get("latest_statement")
         if isinstance(latest, dict):
             latest["local_pdf_url"] = _signed(latest.get("local_pdf_url"))
-        data["latest_local_pdf_url"] = _signed(data.get("latest_local_pdf_url"))
+        data["latest_document_path"] = data.get("latest_local_pdf_url")
+        data["latest_local_pdf_url"] = _signed(data["latest_document_path"])
         tariffs = data.get("tariffs")
         if isinstance(tariffs, dict):
             tariffs["local_csv_url"] = _signed(self._tariffs_csv_url)

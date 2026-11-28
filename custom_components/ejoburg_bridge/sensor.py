@@ -124,7 +124,7 @@ class EJoburgSensor(CoordinatorEntity[EJoburgCoordinator], SensorEntity):
             statement_history = data.get("statement_history") or {}
             return statement_history.get("row_count")
         if self._field.key == "latest_statement_pdf_url":
-            return data.get("latest_local_pdf_url")
+            return data.get("latest_document_path")
         if self._field.key == "account_number_detected":
             overview = data.get("overview") or {}
             if isinstance(overview, dict):

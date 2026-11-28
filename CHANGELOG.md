@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.3.3 (2026-11-28)
+
+### Fixes
+
+- The `Latest Statement PDF URL` sensor no longer shows "unknown". Its state was set to the signed PDF link, which is longer than the 255 characters Home Assistant allows for a state, so Home Assistant rejected it. The state now holds the short authenticated route, `/api/ejoburg_bridge/documents/<entry_id>/<document_id>`.
+- Because of this, the example dashboard's "Statement PDF Status" card now correctly shows when the latest statement is cached, instead of always saying "No cached statement yet".
+
+The signed link you can click is still in the `latest_local_pdf_url` attribute and in each statement row's `local_pdf_url`, so dashboard links work as before.
+
 ## v0.3.2 (2026-11-27)
 
 ### Security fix: please update
